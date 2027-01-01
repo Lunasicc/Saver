@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 // index.js and its dependent modules are evaluated — static imports would
 // otherwise be hoisted above these env var assignments.
 const { createApp } = await import('../index.js');
+const { currentMonthLocal, shiftMonth } = await import('../lib/dates.js');
 
 const app = createApp();
 
@@ -319,11 +320,13 @@ test('subscriptions report groups recurring subscription charges by merchant', a
       body: JSON.stringify({ name: 'Subs Account', starting_balance: 0 }),
     }).then((r) => r.json());
 
+    // Relative to today, so the charges never age out of the report's window.
+    const monthsAgo = (n) => shiftMonth(currentMonthLocal(), -n);
     const transactions = [
-      { date: '2026-06-01', description: 'ICLOUD.COM BILL', amount: -3.99 },
-      { date: '2026-07-01', description: 'ICLOUD.COM BILL', amount: -3.99 },
-      { date: '2026-08-01', description: 'ICLOUD.COM BILL', amount: -3.99 },
-      { date: '2026-08-05', description: 'AMAZON PRIME NZ', amount: -8.99 },
+      { date: `${monthsAgo(3)}-01`, description: 'ICLOUD.COM BILL', amount: -3.99 },
+      { date: `${monthsAgo(2)}-01`, description: 'ICLOUD.COM BILL', amount: -3.99 },
+      { date: `${monthsAgo(1)}-01`, description: 'ICLOUD.COM BILL', amount: -3.99 },
+      { date: `${monthsAgo(1)}-05`, description: 'AMAZON PRIME NZ', amount: -8.99 },
     ];
     await fetch(`${base}/transactions/import`, {
       method: 'POST',

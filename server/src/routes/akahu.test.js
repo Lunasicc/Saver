@@ -12,6 +12,10 @@ const { db } = await import('../db/index.js');
 const { saveCredentials } = await import('../akahu/client.js');
 const { syncStartDate, AUTO_SYNC_INTERVAL_MS, autoSync } = await import('../akahu/sync.js');
 const { setSetting } = await import('../lib/settings.js');
+const { currentMonthLocal, shiftMonth } = await import('../lib/dates.js');
+
+// Recent, whatever today is: fixed dates would fall out of the one-year first sync.
+const lastMonth = shiftMonth(currentMonthLocal(), -1);
 const app = createApp();
 
 const realFetch = globalThis.fetch;
@@ -56,9 +60,9 @@ const fake = {
     },
   ],
   transactions: [
-    { _id: 'trans_1', _account: 'acc_anz1', date: '2026-09-18T00:00:00Z', description: 'COUNTDOWN', amount: -50 },
-    { _id: 'trans_2', _account: 'acc_anz2', date: '2026-09-17T00:00:00Z', description: 'NETFLIX', amount: -20 },
-    { _id: 'trans_3', _account: 'acc_kiwi1', date: '2026-09-16T00:00:00Z', description: 'INTEREST', amount: 3 },
+    { _id: 'trans_1', _account: 'acc_anz1', date: `${lastMonth}-18T00:00:00Z`, description: 'COUNTDOWN', amount: -50 },
+    { _id: 'trans_2', _account: 'acc_anz2', date: `${lastMonth}-17T00:00:00Z`, description: 'NETFLIX', amount: -20 },
+    { _id: 'trans_3', _account: 'acc_kiwi1', date: `${lastMonth}-16T00:00:00Z`, description: 'INTEREST', amount: 3 },
   ],
   calls: [],
 };
