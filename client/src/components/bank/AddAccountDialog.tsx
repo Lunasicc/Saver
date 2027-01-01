@@ -99,7 +99,7 @@ export function AddAccountDialog({ open, mode, onModeChange, onClose, onConnectB
               }}
             >
               <span className="empty-icon">
-                <Glyph size={20} weight="duotone" />
+                <Glyph size={20} weight="fill" />
               </span>
               <span className="option-card-text">
                 <span className="option-card-title">

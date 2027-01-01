@@ -128,3 +128,9 @@ export function timeAgo(iso: string | null | undefined, now = Date.now()) {
   if (days < 14) return `${days} day${days === 1 ? '' : 's'} ago`;
   return new Intl.DateTimeFormat('en-NZ', { day: 'numeric', month: 'short' }).format(new Date(then));
 }
+
+/** "November", for sentences where the year is obvious. */
+export function monthName(month: string) {
+  const [y, m] = month.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-NZ', { month: 'long' }).format(new Date(y, m - 1, 1));
+}

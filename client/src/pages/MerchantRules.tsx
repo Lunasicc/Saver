@@ -106,13 +106,10 @@ export function MerchantRules() {
 
   return (
     <div className="stack">
-      <div className="section-head" style={{ marginBottom: 0 }}>
+      <div className="section-head">
         <div>
-          <h2 className="section-title">Categorization rules</h2>
-          <p className="section-sub">
-            Keyword rules sort new transactions automatically. Whenever you change a category, a rule is learned so the
-            same business is sorted next time.
-          </p>
+          <h2 className="panel-title">Categorization rules</h2>
+          <p className="muted">Change a transaction’s category and Saver remembers it here.</p>
         </div>
         <button className="btn btn-secondary" onClick={restoreDefaults} disabled={restoring}>
           <ArrowCounterClockwiseIcon size={15} />
@@ -129,7 +126,7 @@ export function MerchantRules() {
           <MagnifyingGlassIcon size={15} />
           <input
             type="search"
-            placeholder="Search keywords, businesses or categories"
+            placeholder="Search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -141,30 +138,34 @@ export function MerchantRules() {
         </select>
       </div>
 
-      <Panel flush>
+      <Panel>
         {rules === null ? (
-          <div style={{ padding: 22 }}>
+          <div>
             <SkeletonList rows={8} />
           </div>
         ) : visible.length === 0 ? (
           <EmptyState icon={RobotIcon} title="No rules match">
-            {search ? 'Try a different search.' : 'Change a transaction’s category and a rule will appear here.'}
+            {search ? undefined : 'Change a transaction’s category and a rule will appear here.'}
           </EmptyState>
         ) : (
-          <div style={{ padding: '6px 0' }}>
+          <div>
             {visible.map((r) => (
               <div key={r.id} className="tx-row rule-row">
-                <CategoryIcon name={r.category_name} color={r.category_color} icon={r.category_icon} size={30} />
+                <CategoryIcon name={r.category_name} color={r.category_color} icon={r.category_icon} size={40} />
                 <div className="list-main">
                   <div className="list-title">{r.merchant_name}</div>
-                  <div className="list-meta">
-                    <span className="mono">{r.pattern}</span>
-                  </div>
+                  {r.pattern !== r.merchant_name.toLowerCase().replace(/[^a-z0-9]/g, '') && (
+                    <div className="list-meta">Matches “{r.pattern}”</div>
+                  )}
                 </div>
-                <span className={`chip${r.match_type === 'exact' ? ' chip--accent' : ''}`}>
-                  {r.match_type === 'exact' ? <BrainIcon size={12} weight="bold" /> : null}
-                  {r.match_type === 'exact' ? 'Learned' : 'Keyword'}
-                </span>
+                {r.match_type === 'exact' ? (
+                  <span className="chip chip--accent">
+                    <BrainIcon size={12} weight="bold" />
+                    Learned
+                  </span>
+                ) : (
+                  <span />
+                )}
                 <select
                   aria-label={`Category for ${r.merchant_name}`}
                   className="chip-select"
@@ -181,10 +182,6 @@ export function MerchantRules() {
           </div>
         )}
       </Panel>
-      <p className="small faint">
-        Deleting a rule doesn’t change transactions that are already categorized. Built-in keyword rules can be brought
-        back with Restore defaults.
-      </p>
     </div>
   );
 }

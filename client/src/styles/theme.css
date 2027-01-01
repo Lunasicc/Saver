@@ -1,58 +1,88 @@
 /*
- * Design tokens.
+ * Design tokens. The look is "Supergraphic Ultramodern": the painted stripes of a
+ * 1970s bank lobby, where every stripe is a spending category and its thickness is money.
  *
- * Palette: cool neutral (zinc) base with ONE accent — lime — which doubles as the
- * "good money" signal (income, savings, under budget). Spending renders in plain
- * text rather than red, so red is reserved for things that genuinely need
- * attention (over budget, overspent).
+ * Colour belongs to the data. The interface itself is ink on paper, with tangerine
+ * for "you are here" (today, the active tab, focus). Green and red only ever mean
+ * good and needs-attention.
  *
- * Shape lock: surfaces 14px, controls 8px, chips/badges fully rounded.
+ * Shapes: controls are pills, tinted blocks are 24px, everything else sits on the page.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --bg: #0b0c0e;
-  --surface: #121316;
-  --surface-2: #18191d;
-  --surface-3: #202126;
-  --line: #222328;
-  --line-strong: #2e3036;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f3f9;
+  --surface-3: #e6e6f1;
+  --line: #e3e3ee;
+  --line-strong: #c9c8da;
 
-  --text: #ededef;
-  --text-2: #a0a2ab;
-  --text-3: #6a6d77;
+  --text: #1d1746;
+  --text-2: #55507a;
+  --text-3: #6c688c;
 
-  --accent: #c5f26b;
-  --accent-strong: #d4f98a;
-  --accent-ink: #10130a;
-  --accent-soft: rgba(197, 242, 107, 0.1);
-  --accent-line: rgba(197, 242, 107, 0.28);
+  --accent: #ff5a1f;
+  --accent-ink: #1d1746;
+  --accent-text: #b83800;
+  --accent-soft: #ffeee6;
+  --accent-line: #ffb596;
 
-  --danger: #ff7b6e;
-  --danger-soft: rgba(255, 123, 110, 0.1);
-  --danger-line: rgba(255, 123, 110, 0.3);
-  --warning: #f1b950;
-  --warning-soft: rgba(241, 185, 80, 0.1);
+  --good: #0a7a48;
+  --good-soft: #e3f5eb;
+  --good-fill: #19b36b;
+  --danger: #c7173a;
+  --danger-soft: #fdeaee;
+  --danger-line: #f3b4c0;
+  --warning: #8a5300;
+  --warning-soft: #fff1cc;
+  --warning-line: #f0cf7c;
 
-  --radius-lg: 14px;
-  --radius: 8px;
+  --radius-lg: 24px;
+  --radius: 14px;
   --radius-full: 999px;
 
-  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-strong);
+  --shadow-pop: 0 18px 48px -16px rgba(29, 23, 70, 0.35), 0 0 0 1px var(--line);
 
-  --chart-spend: #8b8e98;
-
-  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+  --font-display: 'Gabarito Variable', 'Avenir Next', 'Century Gothic', sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  /* Legacy aliases so any not-yet-migrated inline styles keep resolving. */
-  --bg-elevated: var(--surface-2);
-  --bg-card: var(--surface);
-  --border: var(--line);
-  --text-muted: var(--text-2);
-  --success: var(--accent);
+/* The lobby at night: same stripes, deep indigo walls. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15103a;
+    --surface: #15103a;
+    --surface-2: #1f1950;
+    --surface-3: #2c2566;
+    --line: #2c2566;
+    --line-strong: #4a4290;
+
+    --text: #f4f2ff;
+    --text-2: #bdb8e3;
+    --text-3: #9d97ca;
+
+    --accent: #ff7a45;
+    --accent-ink: #15103a;
+    --accent-text: #ffa27a;
+    --accent-soft: #3a1f45;
+    --accent-line: #8a4550;
+
+    --good: #5be09b;
+    --good-soft: #173a4a;
+    --good-fill: #2fcb82;
+    --danger: #ff8c9c;
+    --danger-soft: #431b45;
+    --danger-line: #7d3558;
+    --warning: #ffcb52;
+    --warning-soft: #3b2c42;
+    --warning-line: #7a5f45;
+
+    --shadow-pop: 0 18px 48px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line-strong);
+  }
 }
 
 *,
@@ -70,13 +100,12 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'ss01', 'cv11';
 }
 
 h1,
@@ -84,9 +113,10 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 p {
@@ -109,7 +139,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -118,6 +148,7 @@ button {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

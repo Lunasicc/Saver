@@ -6,12 +6,13 @@ import { useAccountFocus, withAccount } from '../lib/accountFocus';
 import type { Account, Category, RecurringBill, RecurringCandidate, RecurringDetectionReport } from '../lib/types';
 import { formatDate, formatMoney, formatMoneyWhole, ordinal } from '../lib/format';
 import { daysUntilDue, dueLabel, monthlyEquivalent } from '../lib/bills';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CategoryOptions } from '../components/CategoryOptions';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Panel } from '../components/Panel';
-import { SkeletonList } from '../components/Skeleton';
+import { Skeleton, SkeletonList } from '../components/Skeleton';
 
 const FREQUENCIES = ['weekly', 'fortnightly', 'monthly', 'yearly'] as const;
 const EMPTY_FORM = { name: '', amount: '', category_id: '', account_id: '', due_day: '1', frequency: 'monthly' };
@@ -148,18 +149,13 @@ export function RecurringBills() {
 
   return (
     <div className="stack">
-      <div className="section-head" style={{ marginBottom: 0, alignItems: 'center' }}>
+      <div className="section-head section-head--hero">
         <div>
-          <h2 className="section-title">Bills</h2>
-          <p className="section-sub">
-            {active.length > 0 ? (
-              <>
-                About <strong className="num" style={{ color: 'var(--text)' }}>{formatMoneyWhole(totalMonthly)}</strong> a
-                month is already committed across {active.length} bill{active.length === 1 ? '' : 's'}.
-              </>
-            ) : (
-              'Track the regular charges you can’t avoid, so you know what’s coming.'
-            )}
+          <div className="hero-number hero-number--md">
+            {bills === null ? <Skeleton width={240} height={56} /> : <AnimatedNumber value={totalMonthly} splitCents />}
+          </div>
+          <p className="hero-line">
+            a month across {active.length} bill{active.length === 1 ? '' : 's'}
           </p>
         </div>
         <div className="row">
@@ -202,9 +198,8 @@ export function RecurringBills() {
                   <h2 className="panel-title">
                     Found {detection.detected} recurring charge{detection.detected === 1 ? '' : 's'}
                   </h2>
-                  <p className="small muted" style={{ marginTop: 4 }}>
-                    Businesses you’ve paid on a regular rhythm over the last {detection.months} months. Tick the ones to
-                    track.
+                  <p className="muted" style={{ marginTop: 4 }}>
+                    Tick the ones to track.
                   </p>
                 </div>
               }
@@ -231,8 +226,7 @@ export function RecurringBills() {
                         <div className="list-main">
                           <div className="list-title">{c.name}</div>
                           <div className="list-meta">
-                            {capitalize(c.frequency)} · seen {c.occurrences}× · last {formatDate(c.last_charged)} · next ≈{' '}
-                            {formatDate(c.next_expected)}
+                            {capitalize(c.frequency)}, next around {formatDate(c.next_expected)}
                           </div>
                         </div>
                         {c.already_tracked ? <span className="chip">Tracked</span> : <Confidence value={c.confidence} />}
@@ -245,7 +239,7 @@ export function RecurringBills() {
                   </div>
                   <div className="row" style={{ justifyContent: 'space-between', marginTop: 18 }}>
                     <span className="muted">
-                      {selectedCandidates.length} selected ·{' '}
+                      {selectedCandidates.length} selected,{' '}
                       <strong className="num" style={{ color: 'var(--text)' }}>
                         {formatMoneyWhole(selectedMonthly)}
                       </strong>{' '}
@@ -337,9 +331,9 @@ export function RecurringBills() {
         )}
       </AnimatePresence>
 
-      <Panel flush>
+      <Panel>
         {bills === null ? (
-          <div style={{ padding: 22 }}>
+          <div>
             <SkeletonList rows={4} />
           </div>
         ) : bills.length === 0 ? (
@@ -355,22 +349,21 @@ export function RecurringBills() {
               )
             }
           >
-            Scan the last year for recurring charges and pick which to keep an eye on.
+            Saver can spot them in your last 12 months.
           </EmptyState>
         ) : (
-          <div style={{ padding: '6px 0' }}>
+          <div>
             {ordered.map((b) => (
               <div key={b.id} className="tx-row bill-row" style={{ opacity: b.active ? 1 : 0.5 }}>
                 <CategoryIcon name={b.category_name} color={b.category_color} icon={b.category_icon} />
                 <div className="list-main">
                   <div className="list-title">{b.name}</div>
-                  <div className="list-meta">
+                  <div className="list-meta" style={b.days !== null && b.days <= 3 ? { color: 'var(--warning)' } : undefined}>
                     {b.frequency === 'monthly'
-                      ? `${dueLabel(b.days, b.frequency)} · the ${ordinal(b.due_day)}`
-                      : `${capitalize(b.frequency)} · ≈ ${formatMoneyWhole(monthlyEquivalent(b.amount, b.frequency))}/month`}
+                      ? `${dueLabel(b.days, b.frequency)}, on the ${ordinal(b.due_day)}`
+                      : `${capitalize(b.frequency)}, about ${formatMoneyWhole(monthlyEquivalent(b.amount, b.frequency))} a month`}
                   </div>
                 </div>
-                {b.days !== null && b.days <= 3 ? <span className="chip chip--warning">Soon</span> : <span />}
                 <span className="tx-amount amount">{formatMoney(b.amount)}</span>
                 <button className="btn btn-icon danger" aria-label={`Delete ${b.name}`} title="Delete bill" onClick={() => handleDelete(b.id)}>
                   <TrashIcon size={15} />

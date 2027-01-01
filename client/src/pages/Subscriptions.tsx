@@ -3,7 +3,7 @@ import { TelevisionIcon } from '@phosphor-icons/react';
 import { api } from '../lib/api';
 import { useAccountFocus, withAccount } from '../lib/accountFocus';
 import type { SubscriptionsReport } from '../lib/types';
-import { formatDate, formatMoney } from '../lib/format';
+import { formatDate, formatMoney, formatMoneyWhole } from '../lib/format';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { EmptyState } from '../components/EmptyState';
@@ -33,10 +33,16 @@ export function Subscriptions() {
 
   return (
     <div className="stack">
-      <div className="section-head" style={{ marginBottom: 0, alignItems: 'center' }}>
+      {error && <ErrorBanner message={error} onRetry={load} />}
+
+      <div className="section-head section-head--hero">
         <div>
-          <h2 className="section-title">Subscriptions</h2>
-          <p className="section-sub">Everything charged to your Subscriptions category. Spot the ones you forgot about.</p>
+          <div className="hero-number hero-number--md">
+            {report ? <AnimatedNumber value={report.totalMonthlyCost} splitCents /> : <Skeleton width={240} height={56} />}
+          </div>
+          <p className="hero-line">
+            a month, or <strong className="num">{formatMoneyWhole(yearly)}</strong> a year
+          </p>
         </div>
         <select value={months} aria-label="Reporting period" onChange={(e) => setMonths(Number(e.target.value))}>
           <option value={3}>Last 3 months</option>
@@ -45,53 +51,29 @@ export function Subscriptions() {
         </select>
       </div>
 
-      {error && <ErrorBanner message={error} onRetry={load} />}
-
       <Panel>
-        <div className="budget-summary">
-          <div>
-            <div className="stat-label">Per month</div>
-            <div className="stat-value">
-              {report ? <AnimatedNumber value={report.totalMonthlyCost} /> : <Skeleton width={120} height={24} />}
-            </div>
-          </div>
-          <div>
-            <div className="stat-label">Per year</div>
-            <div className="stat-value">{report ? formatMoney(yearly) : <Skeleton width={120} height={24} />}</div>
-          </div>
-          <div>
-            <div className="stat-label">Services</div>
-            <div className="stat-value">{report ? report.subscriptions.length : <Skeleton width={40} height={24} />}</div>
-          </div>
-        </div>
-      </Panel>
-
-      <Panel flush>
         {!report ? (
           !error && (
-            <div style={{ padding: 22 }}>
+            <div>
               <SkeletonList rows={5} />
             </div>
           )
         ) : report.subscriptions.length === 0 ? (
-          <EmptyState icon={TelevisionIcon} title="No subscriptions found">
-            Nothing was charged to Subscriptions in the last {report.months} months.
-          </EmptyState>
+          <EmptyState icon={TelevisionIcon} title={`None in the last ${report.months} months`} />
         ) : (
-          <div style={{ padding: '6px 0' }}>
+          <div>
             {report.subscriptions.map((s) => (
               <div key={s.merchant} className="tx-row sub-row">
                 <CategoryIcon name={s.category_name} color={s.category_color} icon={s.category_icon} />
                 <div className="list-main">
                   <div className="list-title">{s.merchant}</div>
                   <div className="list-meta">
-                    {s.charge_count} charge{s.charge_count === 1 ? '' : 's'} · {formatMoney(s.total_spent)} total · last{' '}
-                    {formatDate(s.last_charged)}
+                    Last charged {formatDate(s.last_charged)}
                   </div>
                 </div>
                 <span className="tx-amount amount">
                   {formatMoney(s.estimated_monthly_cost)}
-                  <span className="faint small">/mo</span>
+                  <span className="faint small"> /mo</span>
                 </span>
               </div>
             ))}

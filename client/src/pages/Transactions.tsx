@@ -190,6 +190,7 @@ export function TransactionsFeed() {
   }
 
   const filtered = Boolean(month || category || account || q);
+  const hasUncategorized = transactions?.some((t) => t.category_id === null) ?? false;
   const hitLimit = !month && (transactions?.length ?? 0) >= RECENT_LIMIT;
 
   return (
@@ -200,7 +201,7 @@ export function TransactionsFeed() {
           <MagnifyingGlassIcon size={15} />
           <input
             type="search"
-            placeholder="Search businesses or descriptions"
+            placeholder="Search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
@@ -218,20 +219,12 @@ export function TransactionsFeed() {
           <option value="uncategorized">Uncategorized</option>
           <CategoryOptions categories={categories} parentLabel={(n) => `All ${n}`} />
         </select>
-        {accounts.length > 1 && (
-          <select aria-label="Account" value={account} onChange={(e) => setFocus(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">All accounts</option>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+        {hasUncategorized && (
+          <button className="btn btn-secondary" onClick={autoCategorize} disabled={categorizing}>
+            <MagicWandIcon size={16} weight="fill" />
+            {categorizing ? 'Categorizing…' : 'Auto-categorize'}
+          </button>
         )}
-        <button className="btn btn-secondary" onClick={autoCategorize} disabled={categorizing}>
-          <MagicWandIcon size={15} />
-          {categorizing ? 'Categorizing…' : 'Auto-categorize'}
-        </button>
         <button className="btn btn-primary" onClick={() => setShowForm((s) => !s)} aria-expanded={showForm}>
           {showForm ? <XIcon size={15} weight="bold" /> : <PlusIcon size={15} weight="bold" />}
           {showForm ? 'Close' : 'Add'}
@@ -262,9 +255,9 @@ export function TransactionsFeed() {
         )}
       </AnimatePresence>
 
-      <Panel flush>
+      <Panel>
         {transactions === null ? (
-          <div style={{ padding: 22 }}>
+          <div>
             <SkeletonList rows={8} />
           </div>
         ) : transactions.length === 0 ? (
@@ -279,17 +272,14 @@ export function TransactionsFeed() {
               )
             }
           >
-            {filtered ? 'Try a different month or category.' : 'Sync your bank, import a CSV, or add one by hand.'}
+            {filtered ? undefined : 'Sync your bank, import a statement, or add one by hand.'}
           </EmptyState>
         ) : (
           <>
             <div className="summary-line">
               <span>
-                <strong className="num" style={{ color: 'var(--text)' }}>
-                  {transactions.length}
-                </strong>{' '}
-                transaction{transactions.length === 1 ? '' : 's'}
-                {month ? ` in ${monthLong(month)}` : hitLimit ? ' (latest)' : ''}
+                {hitLimit ? 'Latest ' : ''}
+                <span className="num">{transactions.length}</span> transaction{transactions.length === 1 ? '' : 's'}
               </span>
               {totals.moneyIn > 0 && (
                 <span>
@@ -304,7 +294,7 @@ export function TransactionsFeed() {
               <div key={g.date} className="day-group">
                 <div className="day-head">
                   <span>{dayLabel(g.date)}</span>
-                  <span className="num">{formatSigned(g.net)}</span>
+                  <span className="num faint">{formatSigned(g.net)}</span>
                 </div>
                 {g.items.map((t) => {
                   const cat = t.category_id ? categoryById.get(t.category_id) : undefined;
@@ -314,7 +304,7 @@ export function TransactionsFeed() {
                     accounts.length > 1 ? accountById.get(t.account_id)?.name : null,
                   ]
                     .filter(Boolean)
-                    .join(' · ');
+                    .join(', ');
                   return (
                     <div key={t.id} className="tx-row">
                       <CategoryIcon name={cat?.name} color={cat?.color} icon={cat?.icon} />
@@ -362,8 +352,8 @@ export function TransactionsFeed() {
               </div>
             ))}
             {hitLimit && (
-              <p className="small faint" style={{ padding: '16px 22px' }}>
-                Showing the latest {RECENT_LIMIT}. Pick a month to see everything in it.
+              <p className="small faint" style={{ padding: '24px 0' }}>
+                These are the latest {RECENT_LIMIT}. Pick a month to see older ones.
               </p>
             )}
           </>

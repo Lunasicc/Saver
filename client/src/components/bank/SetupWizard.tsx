@@ -111,19 +111,19 @@ function StepAkahuAccount({ onNext }: { onNext: () => void }) {
       </div>
       <ul className="assurance-list">
         <li>
-          <EyeIcon size={18} weight="duotone" />
+          <EyeIcon size={18} weight="fill" />
           <span>
             <strong>Read-only.</strong> Saver can see balances and transactions. It can't move money.
           </span>
         </li>
         <li>
-          <ShieldCheckIcon size={18} weight="duotone" />
+          <ShieldCheckIcon size={18} weight="fill" />
           <span>
             <strong>You log in to your bank on the bank's own page.</strong> Saver never sees your bank password.
           </span>
         </li>
         <li>
-          <LockSimpleIcon size={18} weight="duotone" />
+          <LockSimpleIcon size={18} weight="fill" />
           <span>
             <strong>Stays on this computer.</strong> Your data and access keys are saved locally and nowhere else.
           </span>
@@ -409,7 +409,7 @@ function StepChooseAndImport({
         <CheckCircleIcon size={40} weight="fill" style={{ color: 'var(--accent)' }} />
         <h3 className="wizard-title">You're all set</h3>
         <p className="muted">
-          {result.accountsSynced} account{result.accountsSynced === 1 ? '' : 's'} connected · {describeSync(result)}
+          {result.accountsSynced} account{result.accountsSynced === 1 ? '' : 's'} connected. {describeSync(result)}
         </p>
         <p className="small muted">
           Saver syncs automatically when you open it. You can manage your banks any time on the Accounts page.
@@ -444,7 +444,7 @@ function StepChooseAndImport({
         </p>
       ) : accounts.length === 0 ? (
         <div className="wizard-empty">
-          <BankIcon size={26} weight="duotone" />
+          <BankIcon size={26} weight="fill" />
           <div>
             <strong>No bank accounts in Akahu yet</strong>
             <p className="muted small">Connect a bank in Akahu. Saver will spot it as soon as it's ready.</p>

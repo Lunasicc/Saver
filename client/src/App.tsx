@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useOutlet } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowsClockwiseIcon,
   ChartDonutIcon,
   CheckCircleIcon,
-  CurrencyCircleDollarIcon,
   ListBulletsIcon,
   TargetIcon,
   WalletIcon,
@@ -17,6 +16,7 @@ import { APP_NAME } from './lib/brand';
 import { describeSync, type AkahuStatus, type AutoSyncResult, type SyncResult } from './lib/akahu';
 import { timeAgo } from './lib/format';
 import { AccountSwitcher } from './components/AccountSwitcher';
+import { BrandMark } from './components/BrandMark';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: ChartDonutIcon, end: true },
@@ -122,7 +122,7 @@ function SyncButton() {
         title={`Sync with your bank via Akahu${status.lastSyncAt ? ` (last synced ${timeAgo(status.lastSyncAt)})` : ''}`}
       >
         <ArrowsClockwiseIcon size={15} weight="bold" className={state === 'syncing' ? 'spin' : undefined} />
-        <span className="btn-label">{state === 'syncing' ? 'Syncing…' : 'Sync bank'}</span>
+        <span className="btn-label">{state === 'syncing' ? 'Syncing…' : 'Sync'}</span>
       </button>
       <AnimatePresence>
         {toast && (
@@ -158,54 +158,54 @@ function App() {
   const location = useLocation();
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <NavLink to="/" className="brand" aria-label={`${APP_NAME} — Overview`}>
-            <span className="brand-mark">
-              <CurrencyCircleDollarIcon size={17} weight="bold" />
-            </span>
-            <span className="brand-text">{APP_NAME}</span>
-          </NavLink>
-          <nav className="nav" aria-label="Main">
-            {NAV_ITEMS.map(({ to, label, icon: Glyph, end }) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
-                {({ isActive }) => (
-                  <>
-                    <Glyph size={17} weight={isActive ? 'fill' : 'regular'} />
-                    <span className="nav-label">{label}</span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-indicator"
-                        className="nav-indicator"
-                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                      />
-                    )}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="topbar-actions">
-            <AccountSwitcher />
-            <SyncButton />
+    <MotionConfig reducedMotion="user">
+      <div className="shell">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <NavLink to="/" className="brand" aria-label={`${APP_NAME}, overview`}>
+              <BrandMark />
+              <span>{APP_NAME}</span>
+            </NavLink>
+            <nav className="nav" aria-label="Main">
+              {NAV_ITEMS.map(({ to, label, icon: Glyph, end }) => (
+                <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
+                  {({ isActive }) => (
+                    <>
+                      <Glyph size={22} weight={isActive ? 'fill' : 'regular'} />
+                      <span className="nav-label">{label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-indicator"
+                          className="nav-indicator"
+                          transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="topbar-actions">
+              <AccountSwitcher />
+              <SyncButton />
+            </div>
           </div>
-        </div>
-      </header>
-      <main className="main">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-          >
-            <FrozenOutlet />
-          </motion.div>
-        </AnimatePresence>
-      </main>
-    </div>
+        </header>
+        <main className="main">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
+            >
+              <FrozenOutlet />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+    </MotionConfig>
   );
 }
 

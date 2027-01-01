@@ -15,7 +15,7 @@ export function EmptyState({
   return (
     <div className="empty">
       <span className="empty-icon">
-        <Glyph size={22} weight="duotone" />
+        <Glyph size={22} weight="fill" />
       </span>
       <div className="empty-title">{title}</div>
       {children && <p>{children}</p>}

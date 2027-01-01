@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CopyIcon, PencilSimpleIcon, PlusIcon, SparkleIcon, TargetIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
+import { CopyIcon, PlusIcon, SparkleIcon, TargetIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 import { api } from '../lib/api';
 import type { Budget, BudgetSuggestion, BudgetSuggestionsReport, Category, CategorySpend } from '../lib/types';
 import { currentMonth, daysInMonth, formatMoney, formatMoneyWhole, monthLabel, monthLong, shiftMonth, today } from '../lib/format';
 import { celebrate } from '../lib/celebrate';
 import { onDataChanged } from '../lib/events';
 import { useAccountFocus, withAccount } from '../lib/accountFocus';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CategoryOptions } from '../components/CategoryOptions';
 import { EmptyState } from '../components/EmptyState';
@@ -193,7 +194,7 @@ export function Budgets() {
 
   return (
     <div className="stack">
-      <div className="section-head" style={{ marginBottom: 0, alignItems: 'center' }}>
+      <div className="section-head">
         <MonthStepper month={month} onChange={setMonth} />
         <div className="row">
           {previousBudgets.length > 0 && sorted.length === 0 && budgets !== null && (
@@ -207,8 +208,8 @@ export function Budgets() {
             onClick={() => (suggestions ? setSuggestions(null) : loadSuggestions())}
             disabled={suggesting}
           >
-            {suggestions ? <XIcon size={15} /> : <SparkleIcon size={15} weight="fill" style={{ color: 'var(--accent)' }} />}
-            {suggesting ? 'Crunching…' : suggestions ? 'Hide suggestions' : 'Suggest from my spending'}
+            {suggestions ? <XIcon size={15} /> : <SparkleIcon size={15} weight="fill" />}
+            {suggesting ? 'Working it out…' : suggestions ? 'Hide suggestions' : 'Suggest budgets'}
           </button>
         </div>
       </div>
@@ -228,9 +229,8 @@ export function Budgets() {
               title={
                 <div>
                   <h2 className="panel-title">Suggested budgets for {monthLong(month)}</h2>
-                  <p className="small muted" style={{ marginTop: 4, maxWidth: '64ch' }}>
-                    Your typical (median) month across {suggestions.monthsConsidered.map(monthLabel).join(', ')}, rounded
-                    up to the nearest $10. Adjust anything before applying.
+                  <p className="muted" style={{ marginTop: 4 }}>
+                    Based on what you usually spend.
                   </p>
                 </div>
               }
@@ -271,9 +271,8 @@ export function Budgets() {
                           <div className="list-main">
                             <div className="list-title">{s.category_name}</div>
                             <div className="list-meta">
-                              Typical {formatMoneyWhole(s.median_monthly)} · range {formatMoneyWhole(s.min_monthly)}–
-                              {formatMoneyWhole(s.max_monthly)} · in {s.months_with_spend}/{s.months_considered} months
-                              {s.existing_amount !== null && ` · currently ${formatMoneyWhole(s.existing_amount)}`}
+                              Usually {formatMoneyWhole(s.median_monthly)}
+                              {s.existing_amount !== null && `, budget now ${formatMoneyWhole(s.existing_amount)}`}
                             </div>
                           </div>
                           <label className="money-input">
@@ -294,7 +293,7 @@ export function Budgets() {
                   </div>
                   <div className="row" style={{ justifyContent: 'space-between', marginTop: 18 }}>
                     <span className="muted">
-                      {selectedCount} categor{selectedCount === 1 ? 'y' : 'ies'} ·{' '}
+                      {selectedCount} selected,{' '}
                       <strong className="num" style={{ color: 'var(--text)' }}>
                         {formatMoneyWhole(selectedTotal)}
                       </strong>{' '}
@@ -324,106 +323,90 @@ export function Budgets() {
               action={
                 <button className="btn btn-primary" onClick={() => loadSuggestions()} disabled={suggesting}>
                   <SparkleIcon size={15} weight="fill" />
-                  Suggest budgets from my spending
+                  Suggest budgets
                 </button>
               }
             >
-              Start from what you actually spend. It takes about ten seconds.
+              Start from what you usually spend.
             </EmptyState>
           </Panel>
         )
       ) : (
         <Panel>
-          <div className="budget-summary">
-            <div>
-              <div className="stat-label">Spent</div>
-              <div className="stat-value">{formatMoneyWhole(totalSpent)}</div>
-            </div>
-            <div>
-              <div className="stat-label">Budgeted</div>
-              <div className="stat-value">{formatMoneyWhole(totalBudget)}</div>
-            </div>
-            <div>
-              <div className="stat-label">{isOverBudget(totalSpent, totalBudget) ? 'Over' : 'Left'}</div>
-              <div className={`stat-value ${isOverBudget(totalSpent, totalBudget) ? 'amount--bad' : 'amount--in'}`}>
-                {formatMoneyWhole(Math.abs(totalBudget - totalSpent))}
-              </div>
-            </div>
+          <div className="hero-number hero-number--md">
+            <AnimatedNumber value={Math.abs(totalBudget - totalSpent)} splitCents />
+          </div>
+          <p className="hero-line">
+            {isOverBudget(totalSpent, totalBudget) ? <strong className="amount--bad">over</strong> : 'left'} of{' '}
+            <span className="num">{formatMoneyWhole(totalBudget)}</span>
+            {isCurrent && totalBudget > totalSpent && (
+              <>
+                , or <strong className="num">{formatMoneyWhole((totalBudget - totalSpent) / (days - dayOfMonth + 1))}</strong> a day
+              </>
+            )}
+          </p>
+
+          <div className="lanes">
             {isCurrent && (
-              <div>
-                <div className="stat-label">Month elapsed</div>
-                <div className="stat-value">{Math.round(timePct * 100)}%</div>
+              <div className="lanes-today" style={{ left: `${timePct * 100}%` }}>
+                <span>Today</span>
               </div>
             )}
-          </div>
-
-          <div className="list" style={{ marginTop: 22 }}>
-            {sorted.map((b) => {
+            {sorted.map((b, i) => {
               const pct = b.amount > 0 ? b.spent / b.amount : 0;
               const over = isOverBudget(b.spent, b.amount);
-              const ahead = !over && isCurrent && pct > timePct + 0.1;
               const isEditing = editing?.id === b.id;
               return (
-                <div key={b.id} className="list-row budget-row">
-                  <CategoryIcon name={b.category_name} color={b.category_color} icon={b.category_icon} />
-                  <div className="list-main">
-                    <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                      <span className="list-title">{b.category_name}</span>
-                      <span className="small num" style={{ whiteSpace: 'nowrap' }}>
-                        <span style={{ color: 'var(--text)', fontWeight: 500 }}>{formatMoney(b.spent)}</span>
-                        <span className="faint"> of </span>
-                        {isEditing ? (
-                          <input
-                            autoFocus
-                            type="number"
-                            min={1}
-                            step={10}
-                            aria-label={`${b.category_name} budget`}
-                            value={editing.value}
-                            onChange={(e) => setEditing({ id: b.id, value: e.target.value })}
-                            onBlur={() => commitEdit(b)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') commitEdit(b);
-                              if (e.key === 'Escape') setEditing(null);
-                            }}
-                            style={{ width: 90, height: 26 }}
-                          />
-                        ) : (
-                          <button
-                            className="link-button"
-                            title="Edit budget"
-                            onClick={() => setEditing({ id: b.id, value: String(b.amount) })}
-                          >
-                            {formatMoneyWhole(b.amount)}
-                            <PencilSimpleIcon size={12} />
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                    <div className="bar" style={{ margin: '8px 0 6px', overflow: 'visible' }}>
-                      <div
-                        className="bar-fill"
-                        style={{
-                          width: `${Math.min(pct, 1) * 100}%`,
-                          background: over ? 'var(--danger)' : ahead ? 'var(--warning)' : 'var(--accent)',
-                        }}
-                      />
-                      {isCurrent && <div className="bar-marker" style={{ left: `${timePct * 100}%` }} />}
-                    </div>
-                    <div className={`list-meta${over ? ' amount--bad' : ''}`}>
-                      {over
-                        ? `${formatMoney(b.spent - b.amount)} over`
-                        : `${formatMoney(b.amount - b.spent)} left${ahead ? ' · ahead of pace' : ''}`}
+                <div key={b.id} className="lane">
+                  <div className="lane-head">
+                    <span className="lane-name">{b.category_name}</span>
+                    <span className={`lane-left num${over ? ' amount--bad' : ''}`}>
+                      {formatMoneyWhole(Math.abs(b.amount - b.spent))} {over ? 'over' : 'left'}
+                    </span>
+                    <span className="lane-limit num">
+                      {isEditing ? (
+                        <input
+                          autoFocus
+                          type="number"
+                          min={1}
+                          step={10}
+                          aria-label={`${b.category_name} budget`}
+                          value={editing.value}
+                          onChange={(e) => setEditing({ id: b.id, value: e.target.value })}
+                          onBlur={() => commitEdit(b)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') commitEdit(b);
+                            if (e.key === 'Escape') setEditing(null);
+                          }}
+                        />
+                      ) : (
+                        <button
+                          className="link-button"
+                          aria-label={`Change ${b.category_name} budget, ${formatMoneyWhole(b.amount)}`}
+                          onClick={() => setEditing({ id: b.id, value: String(b.amount) })}
+                        >
+                          {formatMoneyWhole(b.amount)}
+                        </button>
+                      )}
+                    </span>
+                    <button
+                      className="btn btn-icon danger"
+                      aria-label={`Remove ${b.category_name} budget`}
+                      title="Remove budget"
+                      onClick={() => removeBudget(b.id)}
+                    >
+                      <TrashIcon size={16} />
+                    </button>
+                  </div>
+                  <div className={`lane-track${over ? ' lane-track--over' : ''}`}>
+                    <div
+                      className="lane-fill"
+                      style={{ width: `${Math.min(pct, 1) * 100}%`, background: b.category_color, animationDelay: `${i * 60}ms` }}
+                    >
+                      {/* The part past the limit, drawn to the same scale as the rest. */}
+                      {over && <div className="lane-over" style={{ width: `${(1 - b.amount / b.spent) * 100}%` }} />}
                     </div>
                   </div>
-                  <button
-                    className="btn btn-icon danger"
-                    aria-label={`Remove ${b.category_name} budget`}
-                    title="Remove budget"
-                    onClick={() => removeBudget(b.id)}
-                  >
-                    <TrashIcon size={15} />
-                  </button>
                 </div>
               );
             })}
@@ -431,9 +414,9 @@ export function Budgets() {
         </Panel>
       )}
 
-      <div className={unbudgetedSpend.length > 0 ? 'split-even' : undefined}>
+      <div className={unbudgetedSpend.length > 0 ? 'split-even' : undefined} style={{ marginTop: 36 }}>
         {unbudgetedSpend.length > 0 && (
-          <Panel title="Spending without a budget" action={<span className="small faint">{monthLabel(month)}</span>}>
+          <Panel title="No budget yet">
             <div className="list">
               {unbudgetedSpend.map((s) => (
                 <div key={s.category_id} className="list-row">
@@ -443,12 +426,12 @@ export function Budgets() {
                   </div>
                   <span className="amount num">{formatMoney(s.total)}</span>
                   <button
-                    className="btn btn-ghost btn-sm"
+                    className="btn btn-secondary btn-sm"
                     aria-label={`Add a budget for ${s.name}`}
                     onClick={() => setDraft({ category_id: String(s.category_id), amount: String(Math.ceil(s.total / 10) * 10) })}
                   >
                     <PlusIcon size={13} weight="bold" />
-                    Budget
+                    Add
                   </button>
                 </div>
               ))}
@@ -477,7 +460,7 @@ export function Budgets() {
               />
             </label>
             <button className="btn btn-primary" type="submit" disabled={!draft.category_id || !draft.amount}>
-              Set budget for {monthLabel(month)}
+              Set budget
             </button>
           </form>
         </Panel>
