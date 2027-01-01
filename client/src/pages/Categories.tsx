@@ -87,16 +87,17 @@ export function Categories() {
     }
   };
 
-  const renderGroup = (title: string, nodes: CategoryNode[], hint: string) => (
+  const renderGroup = (title: string, nodes: CategoryNode[]) => (
     <Panel
       title={title}
       action={
-        <span className="small muted">
-          {plural(nodes.reduce((n, c) => n + 1 + c.children.length, 0), 'category', 'categories')}
-        </span>
+        title === 'Spending' && (
+          <button className="btn btn-primary" onClick={() => setDraft(blankDraft())}>
+            <PlusIcon size={14} weight="bold" /> New category
+          </button>
+        )
       }
     >
-      <p className="small muted cat-hint">{hint}</p>
       <ul className="cat-tree">
         {nodes.map((c) => (
           <li key={c.id} className="cat-node">
@@ -120,26 +121,14 @@ export function Categories() {
     <div className="stack">
       {error && <ErrorBanner message={error} onRetry={() => { setError(null); load(); }} />}
       {notice && <SuccessNotice onDismiss={() => setNotice(null)}>{notice}</SuccessNotice>}
-      <div className="cat-toolbar">
-        <p className="small muted" style={{ margin: 0 }}>
-          Make categories your own. Sub-categories roll up into their parent on the Overview and in budgets.
-        </p>
-        <button className="btn btn-primary" onClick={() => setDraft(blankDraft())}>
-          <PlusIcon size={14} weight="bold" /> New category
-        </button>
-      </div>
       {categories === null ? (
         <Panel>
           <SkeletonList rows={8} />
         </Panel>
       ) : (
         <div className="split cat-split">
-          {renderGroup(
-            'Spending',
-            spending,
-            'Categories marked "Bill" are commitments like rent and insurance. They are left out of Top spending so everyday spending stands out.'
-          )}
-          {renderGroup('Money in', income, 'Pay, refunds and anything else coming in.')}
+          {renderGroup('Spending', spending)}
+          {renderGroup('Money in', income)}
         </div>
       )}
 
@@ -210,18 +199,18 @@ function CategoryRow({
   const count = c.transaction_count ?? 0;
   return (
     <div className={`list-row cat-row${child ? ' cat-row--child' : ''}`}>
-      <CategoryIcon name={c.name} color={c.color} icon={c.icon} size={child ? 28 : 34} />
+      <CategoryIcon name={c.name} color={c.color} icon={c.icon} size={child ? 32 : 40} />
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="list-title">
           {c.name}
           {c.is_fixed ? <span className="chip chip--xs cat-bill">Bill</span> : null}
         </div>
-        <div className="list-meta">{count === 0 ? 'No transactions yet' : plural(count, 'transaction')}</div>
+        <div className="list-meta">{count === 0 ? 'Not used yet' : plural(count, 'transaction')}</div>
       </div>
       <div className="cat-actions">
         {onAddChild && (
           <button className="btn btn-ghost btn-sm" onClick={() => onAddChild(c)} title={`Add a sub-category under ${c.name}`}>
-            <PlusIcon size={13} /> <span className="cat-action-label">Sub-category</span>
+            <PlusIcon size={13} /> <span className="cat-action-label">Add inside</span>
           </button>
         )}
         <button className="btn btn-icon" aria-label={`Edit ${c.name}`} onClick={() => onEdit(c)}>
@@ -296,7 +285,7 @@ function CategoryDialog({
               <div className="list-title">{form.name || 'Untitled category'}</div>
               <div className="list-meta">
                 {parent ? `Inside ${parent.name}` : 'Top-level'}
-                {form.is_fixed ? ' · Bill or commitment' : ''}
+                {form.is_fixed ? ', bill' : ''}
               </div>
             </div>
           </div>
@@ -385,10 +374,10 @@ function CategoryDialog({
             {!form.is_income && (
               <div className="cat-switch">
                 <div>
-                  <div className="list-title">Counts as a bill or commitment</div>
-                  <div className="list-meta">Left out of Top spending so everyday spending stands out.</div>
+                  <div className="list-title">Bill or commitment</div>
+                  <div className="list-meta">Kept out of everyday spending.</div>
                 </div>
-                <Switch checked={form.is_fixed} label="Counts as a bill or commitment" onChange={(v) => setForm({ ...form, is_fixed: v })} />
+                <Switch checked={form.is_fixed} label="Bill or commitment" onChange={(v) => setForm({ ...form, is_fixed: v })} />
               </div>
             )}
           </div>

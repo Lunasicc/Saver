@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
-  ArrowsClockwiseIcon,
   CameraIcon,
   ChartLineUpIcon,
   CheckIcon,
@@ -149,10 +148,7 @@ export function Accounts() {
   return (
     <div>
       <header className="page-head">
-        <div>
-          <h1 className="page-title">Accounts</h1>
-          <p className="page-sub">Your banks, everything you own and owe, and how that’s changing.</p>
-        </div>
+        <h1 className="page-title">Accounts</h1>
         <button className="btn btn-primary" onClick={() => setAddMode('choose')}>
           <PlusIcon size={15} weight="bold" />
           Add account
@@ -162,16 +158,7 @@ export function Accounts() {
       {error && <ErrorBanner message={error} onRetry={load} />}
       {notice && <SuccessNotice onDismiss={() => setNotice(null)}>{notice}</SuccessNotice>}
 
-      <div className="stack">
-        <div id="bank-connections">
-          <ConnectionsHub
-            status={akahu}
-            onStatusChange={handleStatusChange}
-            onSetup={() => setWizardOpen(true)}
-            connectRequest={connectRequest}
-          />
-        </div>
-
+      <div className="sections">
         <div className="split">
           <Panel
             title="Net worth"
@@ -189,7 +176,7 @@ export function Accounts() {
           >
             {summary ? (
               <>
-                <div className="hero-number">
+                <div className="hero-number hero-number--md">
                   <AnimatedNumber value={summary.netWorth} splitCents />
                 </div>
                 <div className="row small" style={{ gap: 18, marginTop: 12 }}>
@@ -210,9 +197,9 @@ export function Accounts() {
             <NetWorthChart history={history} />
           </Panel>
 
-          <Panel title="Your accounts" flush>
+          <Panel title="What’s in it">
             {accounts === null ? (
-              <div style={{ padding: 22 }}>
+              <div>
                 <SkeletonList rows={3} />
               </div>
             ) : accounts.length === 0 ? (
@@ -228,18 +215,18 @@ export function Accounts() {
                 Connect a bank, import a statement or add one by hand.
               </EmptyState>
             ) : (
-              <div style={{ padding: '10px 0 6px' }}>
+              <div>
                 {accounts.map((a) => {
                   const focused = focusId === a.id;
                   return (
                     <div key={a.id} className={`tx-row account-row${focused ? ' account-row--focused' : ''}`}>
-                      <span className="cat-icon" style={{ width: 34, height: 34, background: 'var(--surface-3)', color: 'var(--text-2)' }}>
-                        <AccountTypeIcon type={a.type} size={17} weight="duotone" />
+                      <span className="cat-icon" style={{ width: 40, height: 40, background: 'var(--surface-2)', color: 'var(--text)' }}>
+                        <AccountTypeIcon type={a.type} size={20} weight="fill" />
                       </span>
                       <div className="list-main">
                         <div className="list-title">{a.name}</div>
                         <div className="list-meta">
-                          {[a.institution, capitalize(a.type), a.account_mask ? `•• ${a.account_mask}` : null].filter(Boolean).join(' · ')}
+                          {[a.institution, capitalize(a.type), a.account_mask ? `•• ${a.account_mask}` : null].filter(Boolean).join(', ')}
                         </div>
                       </div>
                       {a.akahu_account_id ? (
@@ -250,14 +237,13 @@ export function Accounts() {
                           </span>
                         ) : (
                           <span className="chip chip--accent">
-                            <ArrowsClockwiseIcon size={11} weight="bold" />
                             Synced
                           </span>
                         )
                       ) : (
                         <span className="chip">Manual</span>
                       )}
-                      <span className={`tx-amount amount${a.is_liability ? ' amount--bad' : ''}`} style={{ fontSize: 15 }}>
+                      <span className={`tx-amount amount${a.is_liability ? ' amount--bad' : ''}`}>
                         <AnimatedNumber value={a.current_balance} currency={a.currency} />
                       </span>
                       <div className="row-actions">
@@ -283,6 +269,15 @@ export function Accounts() {
             )}
           </Panel>
         </div>
+
+        <div id="bank-connections">
+          <ConnectionsHub
+            status={akahu}
+            onStatusChange={handleStatusChange}
+            onSetup={() => setWizardOpen(true)}
+            connectRequest={connectRequest}
+          />
+        </div>
       </div>
 
       <AddAccountDialog
@@ -303,8 +298,8 @@ function NetWorthChart({ history }: { history: NetWorthSnapshot[] }) {
       <div className="small faint row" style={{ marginTop: 22, gap: 8 }}>
         <ChartLineUpIcon size={16} />
         {history.length === 0
-          ? 'Save a snapshot now and then to chart your net worth over time.'
-          : 'One snapshot saved. Save another on a later day to see the trend.'}
+          ? 'Save your net worth now and then to see it change.'
+          : 'Save again on a later day to see the trend.'}
       </div>
     );
   }
@@ -312,12 +307,6 @@ function NetWorthChart({ history }: { history: NetWorthSnapshot[] }) {
     <div style={{ height: 200, marginTop: 22, marginLeft: -8 }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={history}>
-          <defs>
-            <linearGradient id="nw-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="date"
@@ -344,7 +333,7 @@ function NetWorthChart({ history }: { history: NetWorthSnapshot[] }) {
                 <ChartTooltip
                   title={formatDate(p.date)}
                   rows={[
-                    { label: 'Net worth', value: formatMoney(p.net_worth), color: 'var(--accent)' },
+                    { label: 'Net worth', value: formatMoney(p.net_worth) },
                     { label: 'Own', value: formatMoney(p.total_assets) },
                     { label: 'Owe', value: formatMoney(p.total_liabilities) },
                   ]}
@@ -352,7 +341,7 @@ function NetWorthChart({ history }: { history: NetWorthSnapshot[] }) {
               );
             }}
           />
-          <Area type="monotone" dataKey="net_worth" stroke="var(--accent)" strokeWidth={2} fill="url(#nw-fill)" />
+          <Area type="monotone" dataKey="net_worth" stroke="var(--accent)" strokeWidth={6} fill="none" />
         </AreaChart>
       </ResponsiveContainer>
     </div>

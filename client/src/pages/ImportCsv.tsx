@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BankIcon, CheckCircleIcon, FileCsvIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { BankIcon, CheckCircleIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { api } from '../lib/api';
 import { useAccountFocus } from '../lib/accountFocus';
 import type { Account } from '../lib/types';
@@ -114,16 +114,6 @@ export function ImportCsv() {
 
   return (
     <div className="stack">
-      <div className="section-head" style={{ marginBottom: 0 }}>
-        <div>
-          <h2 className="section-title">Import a bank statement</h2>
-          <p className="section-sub">
-            Upload a CSV export from your bank. Duplicates are skipped automatically and new rows are categorized with
-            your rules.
-          </p>
-        </div>
-      </div>
-
       {error && <ErrorBanner message={error} />}
 
       {result && (
@@ -136,12 +126,17 @@ export function ImportCsv() {
         </div>
       )}
 
-      <Panel>
+      <Panel title="Import a bank statement">
         {loaded && accounts.length === 0 ? (
-          <EmptyState icon={BankIcon} title="Add an account first">
-            Statements are imported into an account. <Link to="/accounts?add=csv">Create one on the Accounts page</Link>,
-            then come back here.
-          </EmptyState>
+          <EmptyState
+            icon={BankIcon}
+            title="Add an account first"
+            action={
+              <Link to="/accounts?add=csv" className="btn btn-primary">
+                Add account
+              </Link>
+            }
+          />
         ) : (
         <div className="form-grid">
           <label>
@@ -158,7 +153,7 @@ export function ImportCsv() {
           <label className="dropzone">
             <input type="file" accept=".csv,text/csv" onChange={handleFile} className="sr-only" />
             <UploadSimpleIcon size={18} />
-            <span>{fileName || 'Choose a CSV file'}</span>
+            <span>{fileName || 'Choose CSV'}</span>
           </label>
         </div>
         )}
@@ -168,7 +163,6 @@ export function ImportCsv() {
         <Panel
           title={
             <div className="row">
-              <FileCsvIcon size={18} weight="duotone" style={{ color: 'var(--text-2)' }} />
               <h2 className="panel-title">Check the columns</h2>
               <span className="chip">{parsed.rowCount} rows</span>
             </div>

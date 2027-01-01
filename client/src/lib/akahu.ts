@@ -67,5 +67,5 @@ export function describeSync(res: SyncResult) {
     const since = new Date(`${res.historySince}T00:00:00`).toLocaleDateString('en-NZ', { month: 'short', year: 'numeric' });
     parts.push(`history back to ${since} for ${res.accountsBackfilled === 1 ? 'a new account' : `${res.accountsBackfilled} new accounts`}`);
   }
-  return parts.join(' · ');
+  return parts.join(', ');
 }

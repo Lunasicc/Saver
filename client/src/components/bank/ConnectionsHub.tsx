@@ -132,7 +132,7 @@ export function ConnectionsHub({ status, onStatusChange, onSetup, connectRequest
       }
       refreshingRef.current = false;
       await sync();
-      if (!fresh) setMessage((m) => (m?.tone === 'ok' ? { ...m, text: `${m.text} · no newer bank data yet` } : m));
+      if (!fresh) setMessage((m) => (m?.tone === 'ok' ? { ...m, text: `${m.text}, no newer bank data yet` } : m));
     } catch (err) {
       setMessage({ tone: 'bad', text: err instanceof Error ? err.message : 'Refresh failed' });
       setBusy(null);
@@ -222,23 +222,14 @@ export function ConnectionsHub({ status, onStatusChange, onSetup, connectRequest
     return (
       <Panel className="panel--accent hub-setup">
         <div className="hub-setup-body">
-          <span className="empty-icon">
-            <PlugsConnectedIcon size={22} weight="duotone" />
-          </span>
           <div>
-            <h2 className="panel-title" style={{ fontSize: 17 }}>
+            <h2 className="panel-title">
               Sync your bank automatically
             </h2>
-            <p className="muted small" style={{ margin: '6px 0 0', maxWidth: '58ch' }}>
-              Connect any NZ bank through Akahu, New Zealand's open-banking service. Balances and transactions then flow in
-              by themselves and get sorted into categories. Setup takes about three minutes and Saver guides you through it.
-            </p>
-            <p className="welcome-privacy small">
-              <LockSimpleIcon size={14} weight="bold" /> Read-only. Saver never sees your bank password.
+            <p className="muted" style={{ marginTop: 4 }}>
+              Any NZ bank, in about three minutes. Read-only, and Saver never sees your password.
             </p>
           </div>
-        </div>
-        <div className="row" style={{ marginTop: 18 }}>
           <button className="btn btn-primary" onClick={onSetup}>
             <PlugsConnectedIcon size={15} weight="bold" /> Set up bank sync
           </button>
@@ -361,7 +352,7 @@ export function ConnectionsHub({ status, onStatusChange, onSetup, connectRequest
           <SkeletonList rows={3} />
         ) : connections.length === 0 && !loadError ? (
           <div className="wizard-empty">
-            <BankIcon size={26} weight="duotone" />
+            <BankIcon size={26} weight="fill" />
             <div>
               <strong>No banks connected in Akahu yet</strong>
               <p className="muted small" style={{ margin: '2px 0 0' }}>
@@ -439,7 +430,7 @@ function BankCard({
           const Glyph = TYPE_ICONS[a.type] ?? WalletIcon;
           return (
             <li key={a.akahuId} className={`bank-account${a.included ? '' : ' is-off'}`}>
-              <Glyph size={16} weight="duotone" className="bank-account-icon" />
+              <Glyph size={16} weight="fill" className="bank-account-icon" />
               <div className="list-main">
                 <div className="bank-account-name">
                   {a.name}
@@ -447,9 +438,9 @@ function BankCard({
                 </div>
                 <div className="list-meta">
                   {a.mask ? <span className="mono">•• {a.mask}</span> : null}
-                  {a.mask && a.status === 'INACTIVE' ? ' · ' : null}
-                  {a.status === 'INACTIVE' ? <span style={{ color: 'var(--warning)' }}>Not updating</span> : null}
-                  {!a.included ? <span> {a.mask ? '· ' : ''}Not synced</span> : null}
+                  {a.mask && a.status === 'INACTIVE' ? ', ' : null}
+                  {a.status === 'INACTIVE' ? <span style={{ color: 'var(--warning)' }}>{a.mask ? 'not updating' : 'Not updating'}</span> : null}
+                  {!a.included ? <span>{a.mask || a.status === 'INACTIVE' ? ', not synced' : 'Not synced'}</span> : null}
                 </div>
               </div>
               {a.balance !== null && (

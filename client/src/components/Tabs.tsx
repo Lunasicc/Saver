@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
-import type { Icon } from '@phosphor-icons/react';
 
-export type TabDef = { id: string; label: string; icon?: Icon; count?: number };
+export type TabDef = { id: string; label: string; };
 
 /** Reads the active tab from `?tab=` so tabs are linkable and survive reloads. */
 export function useTab(tabs: TabDef[]) {
@@ -37,7 +36,6 @@ export function Tabs({
     <div className="tabs" role="tablist" aria-label={label}>
       {tabs.map((t) => {
         const isActive = t.id === active;
-        const Glyph = t.icon;
         return (
           <button
             key={t.id}
@@ -53,9 +51,7 @@ export function Tabs({
                 transition={{ type: 'spring', stiffness: 500, damping: 40 }}
               />
             )}
-            {Glyph && <Glyph size={15} weight={isActive ? 'fill' : 'regular'} />}
             <span>{t.label}</span>
-            {t.count ? <span className="tab-count">{t.count}</span> : null}
           </button>
         );
       })}

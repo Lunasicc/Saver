@@ -10,15 +10,13 @@ enter everything by hand.
 
 ## Features
 
-- **Overview**: this month's spending split into everyday spending and bills &
-  commitments, an everyday spending pace chart against last month, money in /
-  net / net worth / budgets, and alerts for uncategorized spending and
-  over-budget categories. Below that: a donut of where the money went (expand
-  a category to see its sub-categories), **Top spending** (the places you
-  spend most and your biggest single purchases, leaving out rent, loans,
-  power and other bills), a daily spending heatmap with weekday averages,
-  each category compared with its usual month, a 12-month cash-flow chart
-  with the net, and upcoming bills.
+- **Overview**: the month's spending as a bundle of painted stripes, one per
+  category and as thick as the money it took. Open a category to see its
+  recent months, its budget and what it's made of. A month still in progress
+  is compared with the same day last month. Around it: money in, money kept,
+  net worth and what's left in your budgets, spending day by day with the
+  bills still to come, the places you spend most, and money in and out over
+  the last 12 months.
 - **Automatic categorization**: more than 100 built-in keyword rules for
   common NZ businesses (supermarkets, fuel, power, telcos, streaming,
   investing and KiwiSaver platforms like Sharesies, and more).
@@ -27,17 +25,18 @@ enter everything by hand.
   give any of them sub-categories (for example Dining Out › Coffee). Choose an
   icon and colour, and whether a category counts as a bill or commitment.
   Sub-categories roll up into their parent on the Overview and in budgets.
-- **Transactions**: a searchable feed you can filter by month, category or
-  account, with inline re-categorizing, CSV import with column mapping, a
+- **Transactions**: a searchable feed you can filter by month or category, with inline re-categorizing, CSV import with column mapping, a
   categories editor and a rules editor.
 - **Planning**: monthly budgets (with suggestions based on your own history),
   recurring bill detection and a subscription audit.
 - **Focus on one account**: with more than one account, the switcher in the
   top bar narrows Overview, Transactions and Planning to a single account (or
   back to all of them). Saver remembers your choice.
-- **Accounts**: a bank connections hub (every connected bank, its health and
-  when it last updated, with per-account include switches), net worth over
-  time, and one place to add bank, CSV or hand-tracked accounts.
+- **Accounts**: net worth over time and what's in it, one place to add bank,
+  CSV or hand-tracked accounts, and a bank connections hub (every connected
+  bank, its health and when it last updated, with per-account include
+  switches).
+- **Light and dark**: follows your system setting.
 
 ## Getting started
 

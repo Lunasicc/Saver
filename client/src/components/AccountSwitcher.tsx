@@ -8,7 +8,7 @@ import type { Account } from '../lib/types';
 import { AccountTypeIcon } from './AccountTypeIcon';
 
 function accountMeta(a: Account) {
-  return [a.institution, a.account_mask ? `•• ${a.account_mask}` : null].filter(Boolean).join(' · ');
+  return [a.institution, a.account_mask ? `•• ${a.account_mask}` : null].filter(Boolean).join(' ');
 }
 
 /** Top-bar picker for the account the whole app focuses on. Hidden with fewer than two accounts. */
@@ -103,11 +103,10 @@ export function AccountSwitcher() {
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="acct-menu-head">Focus on</div>
             <MenuItem
               type="all"
               title="All accounts"
-              meta={`${accounts.length} accounts · net worth`}
+              meta={'Net worth'}
               amount={total}
               checked={focusId === null}
               onSelect={() => choose(null)}
@@ -163,7 +162,7 @@ function MenuItem({
       onClick={onSelect}
     >
       <span className="acct-item-icon">
-        <AccountTypeIcon type={type} size={16} weight="duotone" />
+        <AccountTypeIcon type={type} size={16} weight="fill" />
       </span>
       <span className="acct-item-main">
         <span className="acct-item-title">{title}</span>
